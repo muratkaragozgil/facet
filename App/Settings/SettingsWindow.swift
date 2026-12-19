@@ -3,20 +3,37 @@ import AVFoundation
 import ServiceManagement
 import SwiftUI
 
+/// The Settings window, laid out like the system's own: one toolbar button per
+/// pane (symbol over label), and the window titled after the pane shown.
+///
+/// The panes are SwiftUI, hosted one per tab of an `NSTabViewController`. A
+/// SwiftUI `TabView` is not used: since macOS 26 it moves its tabs into the
+/// title bar as one segmented control, which is too wide for six labeled tabs
+/// and collapses to a lone overflow (») button.
 final class SettingsWindowController: NSWindowController {
     static let shared = SettingsWindowController()
 
+    private static let paneSize = NSSize(width: 680, height: 600)
+
     private init() {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 600),
-            styleMask: [.titled, .closable, .miniaturizable],
-            backing: .buffered, defer: false
-        )
-        window.title = "Facet Settings"
+        let tabs = NSTabViewController()
+        tabs.tabStyle = .toolbar
+        tabs.transitionOptions = []
+        Self.addPane(GeneralSettings(), title: "General", symbol: "gearshape", to: tabs)
+        Self.addPane(ShortcutSettings(), title: "Shortcuts", symbol: "command", to: tabs)
+        Self.addPane(ScreenshotSettings(), title: "Screenshots", symbol: "camera.viewfinder", to: tabs)
+        Self.addPane(RecordingSettings(), title: "Recording", symbol: "record.circle", to: tabs)
+        Self.addPane(OverlaySettings(), title: "Quick Access", symbol: "rectangle.stack", to: tabs)
+        Self.addPane(AdvancedSettings(), title: "Advanced", symbol: "slider.horizontal.3", to: tabs)
+
+        let window = NSWindow(contentViewController: tabs)
+        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: SettingsView())
+        window.setContentSize(Self.paneSize)
         window.center()
-        window.setFrameAutosaveName("FacetSettingsWindow")
+        // A new name: frames saved under the old one were for the old layout.
+        window.setFrameAutosaveName("FacetSettings")
         super.init(window: window)
     }
 
@@ -26,19 +43,15 @@ final class SettingsWindowController: NSWindowController {
         guard let window else { return }
         AppActivation.track(window)
     }
-}
 
-struct SettingsView: View {
-    var body: some View {
-        TabView {
-            GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
-            ShortcutSettings().tabItem { Label("Shortcuts", systemImage: "command") }
-            ScreenshotSettings().tabItem { Label("Screenshots", systemImage: "camera.viewfinder") }
-            RecordingSettings().tabItem { Label("Recording", systemImage: "record.circle") }
-            OverlaySettings().tabItem { Label("Quick Access", systemImage: "rectangle.stack") }
-            AdvancedSettings().tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
-        }
-        .frame(width: 680, height: 600)
+    private static func addPane<Pane: View>(_ pane: Pane, title: String, symbol: String, to tabs: NSTabViewController) {
+        let host = NSHostingController(rootView: pane.frame(width: paneSize.width, height: paneSize.height))
+        host.title = title
+        host.preferredContentSize = paneSize
+        let item = NSTabViewItem(viewController: host)
+        item.label = title
+        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+        tabs.addTabViewItem(item)
     }
 }
 

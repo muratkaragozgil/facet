@@ -87,7 +87,7 @@ Settings → Shortcuts.
 
 ## Install
 
-1. Download **Facet-1.0.dmg** from the [latest release](https://github.com/muratkaragozgil/facet/releases/latest),
+1. Download the `.dmg` from the [latest release](https://github.com/muratkaragozgil/facet/releases/latest),
    open it and drag Facet to Applications.
 2. Open Facet. It is signed but not notarized, so the first time macOS says it can't verify the
    app: click **Done**, then go to System Settings → Privacy & Security and click **Open Anyway**
