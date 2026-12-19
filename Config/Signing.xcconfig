@@ -1,0 +1,11 @@
+// Code signing. Release builds sign automatically with the Apple development team named in
+// Signing.local.xcconfig, which git ignores: copy Signing.local.xcconfig.example to it and put
+// your own team ID there (and your own bundle identifier, since an identifier belongs to one team).
+// Without it, build ad hoc as the README shows.
+//
+// macOS ties Screen Recording, Accessibility, Camera and Microphone permissions to the signing team
+// and bundle identifier: changing either makes it ask for every permission again.
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = io.target1m.facet
+
+#include? "Signing.local.xcconfig"

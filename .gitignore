@@ -1,0 +1,16 @@
+# Build output
+build/
+dist/
+DerivedData/
+*.dmg
+
+# Xcode per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# This Mac's signing team (see Config/Signing.xcconfig)
+Config/Signing.local.xcconfig
+
+# macOS
+.DS_Store
