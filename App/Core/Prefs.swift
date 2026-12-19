@@ -323,7 +323,7 @@ enum Prefs {
         PrefKey.convertToSRGB: false,
         PrefKey.addRetinaSuffix: false,
 
-        PrefKey.freezeScreen: false,
+        PrefKey.freezeScreen: true,
         PrefKey.showMagnifier: true,
         PrefKey.showCrosshair: true,
         PrefKey.captureCursor: false,

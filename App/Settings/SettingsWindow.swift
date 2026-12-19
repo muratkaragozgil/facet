@@ -264,7 +264,7 @@ private struct ShortcutSettings: View {
 // MARK: - Screenshots
 
 private struct ScreenshotSettings: View {
-    @AppStorage(PrefKey.freezeScreen) private var freeze = false
+    @AppStorage(PrefKey.freezeScreen) private var freeze = true
     @AppStorage(PrefKey.showMagnifier) private var magnifier = true
     @AppStorage(PrefKey.showCrosshair) private var crosshair = true
     @AppStorage(PrefKey.captureCursor) private var cursor = false
@@ -281,7 +281,10 @@ private struct ScreenshotSettings: View {
     var body: some View {
         Form {
             Section("Selecting") {
-                Toggle("Freeze the screen while selecting", isOn: $freeze)
+                Toggle(isOn: $freeze) {
+                    Text("Freeze the screen while selecting")
+                    Text("The shot is the screen as it was when you pressed the shortcut, so tooltips, hover states and open menus stay in it.")
+                }
                 Toggle("Show magnifier", isOn: $magnifier)
                 Toggle("Show crosshair lines", isOn: $crosshair)
                 Toggle("Include the pointer in screenshots", isOn: $cursor)
