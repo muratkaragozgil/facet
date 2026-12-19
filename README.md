@@ -54,7 +54,7 @@ account.
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Capture** | Area with a crosshair and a pixel magnifier that reads out colors (Shift for a square, Option from the center, Space to move while dragging, arrow keys to nudge by a point), previous area, fullscreen, window (with its shadow, or on wallpaper, a color or a gradient), self-timer, freeze the screen, hide desktop icons, pointer on or off |
 | **Paste once** | Area and window captures go straight to the clipboard with a card in the corner. The first paste closes the card and deletes the capture; nothing piles up. Save, Annotate or Pin on the card keeps it. Marked transient so clipboard managers skip it, and kept off Universal Clipboard |
