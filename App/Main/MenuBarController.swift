@@ -12,10 +12,15 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     private var statusItem: NSStatusItem?
     private var indicator: RecordingIndicator?
+    private var visibility: NSKeyValueObservation?
 
     func install() {
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        // The name lets macOS remember where the icon sits; removalAllowed lets the user ⌘-drag it
+        // out of the menu bar, which turns "Show Facet in the menu bar" off.
+        item.autosaveName = "Facet"
+        item.behavior = .removalAllowed
         item.button?.image = MenuBarIcon.image
         item.button?.imagePosition = .imageLeading
         item.button?.toolTip = "Facet"
@@ -24,12 +29,29 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         item.menu = menu
         statusItem = item
+        updateVisibility()
+        visibility = item.observe(\.isVisible, options: [.new]) { [weak self] item, _ in
+            let visible = item.isVisible
+            DispatchQueue.main.async {
+                guard let self, !visible, self.indicator == nil, Prefs.showMenuBarIcon else { return }
+                Prefs.showMenuBarIcon = false
+            }
+        }
+    }
+
+    /// Shows the icon when the user wants it, and always while recording, so Stop is never out of
+    /// reach. With it hidden, the shortcuts still work and opening Facet again shows Settings.
+    func updateVisibility() {
+        guard let item = statusItem else { return }
+        let visible = Prefs.showMenuBarIcon || indicator != nil
+        if item.isVisible != visible { item.isVisible = visible }
     }
 
     /// Shows the recording time in the menu bar (clicking it then offers Stop, Pause, Restart and
     /// Cancel), or the normal icon again when nil.
     func setRecordingIndicator(_ indicator: RecordingIndicator?) {
         self.indicator = indicator
+        updateVisibility()
         guard let button = statusItem?.button else { return }
         if let indicator {
             let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
@@ -115,14 +137,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
 /// Facet's menu bar glyph: a small cube inside capture brackets, drawn as a template image.
 enum MenuBarIcon {
+    /// Facet's app icon in one colour: viewfinder corners around a cube whose top is solid, left
+    /// face half strength, and right face lifted away from it.
     static let image: NSImage = {
         let image = NSImage(size: NSSize(width: 19, height: 17), flipped: false) { rect in
             NSColor.black.setStroke()
             NSColor.black.setFill()
-            let inset = rect.insetBy(dx: 1.2, dy: 0.9)
-            let arm: CGFloat = 4.4
+            let inset = rect.insetBy(dx: 1, dy: 0.75)
+            let arm: CGFloat = 4
             let brackets = NSBezierPath()
-            brackets.lineWidth = 1.6
+            brackets.lineWidth = 1.5
             brackets.lineCapStyle = .round
             brackets.lineJoinStyle = .round
             // Four corner brackets.
@@ -140,9 +164,9 @@ enum MenuBarIcon {
             brackets.line(to: NSPoint(x: inset.minX, y: inset.minY + arm))
             brackets.stroke()
 
-            // An isometric cube: filled top face, outlined sides.
-            let c = NSPoint(x: rect.midX, y: rect.midY)
-            let r: CGFloat = 4.6
+            // An isometric cube.
+            let c = NSPoint(x: rect.midX - 0.6, y: rect.midY + 0.2)
+            let r: CGFloat = 5.2
             let dx = r * 0.866
             let top = NSPoint(x: c.x, y: c.y + r)
             let upperRight = NSPoint(x: c.x + dx, y: c.y + r / 2)
@@ -150,22 +174,29 @@ enum MenuBarIcon {
             let bottom = NSPoint(x: c.x, y: c.y - r)
             let lowerLeft = NSPoint(x: c.x - dx, y: c.y - r / 2)
             let upperLeft = NSPoint(x: c.x - dx, y: c.y + r / 2)
-            let face = NSBezierPath()
-            face.move(to: top)
-            face.line(to: upperRight)
-            face.line(to: c)
-            face.line(to: upperLeft)
-            face.close()
-            face.fill()
-            let outline = NSBezierPath()
-            outline.lineWidth = 1.3
-            outline.lineJoinStyle = .round
-            outline.move(to: top)
-            for point in [upperRight, lowerRight, bottom, lowerLeft, upperLeft] { outline.line(to: point) }
-            outline.close()
-            outline.move(to: c)
-            outline.line(to: bottom)
-            outline.stroke()
+            let topFace = NSBezierPath()
+            topFace.move(to: top)
+            topFace.line(to: upperRight)
+            topFace.line(to: c)
+            topFace.line(to: upperLeft)
+            topFace.close()
+            topFace.fill()
+            let rightFace = NSBezierPath()
+            rightFace.move(to: c)
+            rightFace.line(to: upperRight)
+            rightFace.line(to: lowerRight)
+            rightFace.line(to: bottom)
+            rightFace.close()
+            rightFace.transform(using: AffineTransform(translationByX: 1.6, byY: -0.4))
+            rightFace.fill()
+            NSColor(white: 0, alpha: 0.5).setFill()
+            let leftFace = NSBezierPath()
+            leftFace.move(to: upperLeft)
+            leftFace.line(to: c)
+            leftFace.line(to: bottom)
+            leftFace.line(to: lowerLeft)
+            leftFace.close()
+            leftFace.fill()
             return true
         }
         image.isTemplate = true

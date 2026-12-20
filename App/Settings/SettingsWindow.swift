@@ -59,6 +59,7 @@ final class SettingsWindowController: NSWindowController {
 
 private struct GeneralSettings: View {
     @AppStorage(PrefKey.playSounds) private var playSounds = true
+    @AppStorage(PrefKey.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(PrefKey.afterCaptureOverlay) private var afterOverlay = true
     @AppStorage(PrefKey.afterCaptureCopy) private var afterCopy = false
     @AppStorage(PrefKey.afterCaptureSave) private var afterSave = false
@@ -94,6 +95,12 @@ private struct GeneralSettings: View {
                         }
                     }
                 Toggle("Play sounds", isOn: $playSounds)
+                Toggle("Show Facet in the menu bar", isOn: $showMenuBarIcon)
+                    .onChange(of: showMenuBarIcon) { _, _ in MenuBarController.shared.updateVisibility() }
+            } footer: {
+                Text("With the icon hidden, the shortcuts keep working, and it comes back while you record. To return here, open Facet again from Spotlight, Raycast or the Applications folder. You can also ⌘-drag the icon out of the menu bar.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("macOS screenshot shortcuts") {

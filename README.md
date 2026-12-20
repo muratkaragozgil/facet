@@ -68,6 +68,7 @@ account.
 | **Pin** | Float a screenshot above every window. Pinch or ⌘± to resize, scroll for opacity, lock it to click through, arrow keys to nudge |
 | **History** | A month of captures (or a day, a week, forever), filterable, one click to reopen any of them |
 | **Automation** | `facet://` links for Shortcuts, Raycast, Alfred and scripts (Settings → Advanced lists them) |
+| **Menu bar** | Every capture and recording action in one menu. Hide the icon in Settings (or ⌘-drag it away): the shortcuts keep working, and it comes back while you record |
 
 ### Shortcuts
 

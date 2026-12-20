@@ -202,6 +202,7 @@ enum VideoCodec: String, CaseIterable, Identifiable {
 enum PrefKey {
     // After capture
     static let playSounds = "playSounds"
+    static let showMenuBarIcon = "showMenuBarIcon"
     static let afterCaptureOverlay = "afterCapture.overlay"
     static let afterCaptureCopy = "afterCapture.copy"
     static let afterCaptureSave = "afterCapture.save"
@@ -303,6 +304,7 @@ enum Prefs {
 
     static let registeredDefaults: [String: Any] = [
         PrefKey.playSounds: true,
+        PrefKey.showMenuBarIcon: true,
         PrefKey.afterCaptureOverlay: true,
         PrefKey.afterCaptureCopy: false,
         PrefKey.afterCaptureSave: false,
@@ -401,6 +403,7 @@ enum Prefs {
     // MARK: After capture
 
     static var playSounds: Bool { get { bool(PrefKey.playSounds) } set { store.set(newValue, forKey: PrefKey.playSounds) } }
+    static var showMenuBarIcon: Bool { get { bool(PrefKey.showMenuBarIcon) } set { store.set(newValue, forKey: PrefKey.showMenuBarIcon) } }
     static var afterCaptureOverlay: Bool { get { bool(PrefKey.afterCaptureOverlay) } set { store.set(newValue, forKey: PrefKey.afterCaptureOverlay) } }
     static var afterCaptureCopy: Bool { get { bool(PrefKey.afterCaptureCopy) } set { store.set(newValue, forKey: PrefKey.afterCaptureCopy) } }
     static var afterCaptureSave: Bool { get { bool(PrefKey.afterCaptureSave) } set { store.set(newValue, forKey: PrefKey.afterCaptureSave) } }
